@@ -955,11 +955,11 @@ export const m1_8: Question[] = [
       A: 'Người bị mất hoặc bị hạn chế năng lực hành vi dân sự theo quy định pháp luật',
       B: 'Người đang bị truy cứu trách nhiệm hình sự hoặc đang chấp hành bản án hình sự của Tòa án',
       C: 'Người có tiền án về tội xâm phạm an ninh quốc gia, tính mạng, sức khỏe, nhân phẩm, danh dự',
-      D: 'Người đã từng làm nhiệm vụ giảng dạy hoặc có kỹ năng nghề cao (thuộc diện ưu tiên tuyển dụng tại K3 Đ14; còn K4 Đ14 chỉ cấm người mất/hạn chế NLHVDS, đang bị truy cứu TNHS/chấp hành án/cai nghiện bắt buộc, hoặc có tiền án xâm phạm ANQG, tính mạng, sức khỏe, nhân phẩm, danh dự)',
+      D: 'Người đã từng làm nhiệm vụ giảng dạy hoặc có kỹ năng nghề cao',
     },
     answer: 'D',
     explanation:
-      'Khoản 3, 4 Điều 14 Luật Nhà giáo 73/2025/QH15 quy định người đã từng làm nhiệm vụ giảng dạy hoặc có kỹ năng nghề cao thuộc diện ưu tiên tuyển dụng, không thuộc diện bị cấm đăng ký dự tuyển.',
+      'Khoản 3, 4 Điều 14 Luật Nhà giáo 73/2025/QH15 quy định người đã từng làm nhiệm vụ giảng dạy hoặc có kỹ năng nghề cao thuộc diện ưu tiên tuyển dụng (K3 Đ14), không thuộc diện bị cấm đăng ký dự tuyển (K4 Đ14 chỉ cấm người mất/hạn chế NLHVDS, đang bị truy cứu TNHS/chấp hành án/cai nghiện bắt buộc hoặc có tiền án xâm phạm ANQG, tính mạng, sức khỏe, nhân phẩm, danh dự).',
     citation: 'Khoản 3, 4 Điều 14 Luật Nhà giáo 73/2025/QH15',
   },
   {

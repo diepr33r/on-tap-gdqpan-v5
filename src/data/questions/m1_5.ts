@@ -1031,7 +1031,7 @@ export const m1_5: Question[] = [
     options: {
       A: 'Bí thư cấp ủy và Hiệu trưởng của trường phổ thông công lập',
       B: 'Đại diện Công đoàn, đại diện giáo viên và đại diện cha mẹ học sinh',
-      C: 'Đại diện học sinh đối với trường tiểu học (chỉ quy định đại diện học sinh đối với THCS, THPT; ngoài ra không có đại diện nhà đầu tư tư nhân). Lưu ý: từ 01/01/2026 theo Luật 123/2025, hội đồng trường công lập kết thúc hoạt động',
+      C: 'Đại diện học sinh đối với trường tiểu học',
       D: 'Đại diện chính quyền địa phương nơi trường phổ thông công lập đặt trụ sở',
     },
     answer: 'C',

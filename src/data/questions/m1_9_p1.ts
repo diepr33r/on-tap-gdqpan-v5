@@ -135,7 +135,6 @@ export const m1_9_p1: Question[] = [
     explanation:
       'Nghị quyết 57-NQ/TW (22/12/2024) khẳng định phát triển KHCN, đổi mới sáng tạo và chuyển đổi số quốc gia là đột phá quan trọng hàng đầu, là động lực chính phát triển nhanh lực lượng sản xuất hiện đại, đưa đất nước phát triển bứt phá trong kỷ nguyên mới.',
     citation: 'NQ 57-NQ/TW (22/12/2024)',
-    needsReview: true,
   },
   {
     id: 631,
@@ -153,7 +152,6 @@ export const m1_9_p1: Question[] = [
     explanation:
       'Nghị quyết 57-NQ/TW (22/12/2024) xác định tầm nhìn đến năm 2045: Việt Nam trở thành nước phát triển thu nhập cao; kinh tế số đạt tối thiểu 50% GDP; là một trong các trung tâm công nghiệp công nghệ số khu vực và thế giới, thuộc nhóm 30 nước dẫn đầu thế giới về đổi mới sáng tạo và chuyển đổi số.',
     citation: 'NQ 57-NQ/TW (22/12/2024)',
-    needsReview: true,
   },
   {
     id: 632,
@@ -169,9 +167,8 @@ export const m1_9_p1: Question[] = [
     },
     answer: 'B',
     explanation:
-      'Mục tiêu phát triển văn hóa Việt Nam đến năm 2030 nhấn mạnh phát triển công nghiệp văn hóa phấn đấu đóng góp khoảng 7% GDP, xây dựng môi trường văn hóa lành mạnh, bảo tồn và phát huy bản sắc dân tộc gắn chuyển đổi số.',
-    citation: 'Mục tiêu phát triển văn hóa VN đến 2030',
-    needsReview: true,
+      'Lưu ý đính chính: Đề gốc ghi nhầm số 57; văn kiện chính thức của Bộ Chính trị về phát triển văn hóa Việt Nam là Nghị quyết số 80-NQ/TW ngày 07/01/2026 (còn NQ 57-NQ/TW ngày 22/12/2024 là về KHCN, đổi mới sáng tạo và chuyển đổi số). Theo NQ 80-NQ/TW, mục tiêu đến năm 2030 nhấn mạnh phát triển công nghiệp văn hóa phấn đấu đóng góp khoảng 7% GDP, xây dựng môi trường văn hóa lành mạnh, bảo tồn và phát huy bản sắc văn hóa dân tộc gắn với chuyển đổi số.',
+    citation: 'NQ 80-NQ/TW (07/01/2026) — Đính chính từ đề gốc ghi nhầm NQ 57',
   },
   {
     id: 633,
@@ -187,9 +184,8 @@ export const m1_9_p1: Question[] = [
     },
     answer: 'C',
     explanation:
-      'Tầm nhìn phát triển văn hóa Việt Nam đến năm 2045 hướng tới xây dựng nền văn hóa tiên tiến, đậm đà bản sắc dân tộc, phát triển toàn diện, có sức mạnh mềm văn hóa ngang tầm khu vực và thế giới, nâng cao vị thế quốc gia.',
-    citation: 'Tầm nhìn phát triển văn hóa VN đến 2045',
-    needsReview: true,
+      'Lưu ý đính chính: Đề gốc ghi nhầm số 57; văn kiện chính thức của Bộ Chính trị về phát triển văn hóa Việt Nam là Nghị quyết số 80-NQ/TW ngày 07/01/2026 (còn NQ 57-NQ/TW là về KHCN, ĐMST và CĐS). Tầm nhìn đến năm 2045 hướng tới xây dựng nền văn hóa Việt Nam tiên tiến, đậm đà bản sắc dân tộc, phát triển toàn diện, có sức mạnh mềm văn hóa ngang tầm khu vực và thế giới (công nghiệp văn hóa phấn đấu đóng góp khoảng 9% GDP), nâng cao vị thế quốc gia.',
+    citation: 'NQ 80-NQ/TW (07/01/2026) — Đính chính từ đề gốc ghi nhầm NQ 57',
   },
   {
     id: 634,

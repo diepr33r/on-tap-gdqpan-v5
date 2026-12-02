@@ -100,7 +100,6 @@ export const m1_4: Question[] = [
     explanation:
       'Điều 1 Luật Tổ chức Chính phủ số 63/2025/QH15 xác định Chính phủ là cơ quan hành chính nhà nước cao nhất của nước CHXHCN Việt Nam, thực hiện quyền hành pháp, là cơ quan chấp hành của Quốc hội.',
     citation: 'Điều 1 Luật Tổ chức Chính phủ số 63/2025/QH15',
-    needsReview: true,
   },
   {
     id: 293,
@@ -118,7 +117,6 @@ export const m1_4: Question[] = [
     explanation:
       'Điều 5 Luật Tổ chức Chính phủ số 63/2025/QH15 quy định nguyên tắc tuân thủ Hiến pháp và pháp luật, quản lý xã hội bằng Hiến pháp và pháp luật, tập trung dân chủ, phân định rõ thẩm quyền và đẩy mạnh phân cấp, phân quyền.',
     citation: 'Điều 5 Luật Tổ chức Chính phủ số 63/2025/QH15',
-    needsReview: true,
   },
   {
     id: 294,
@@ -136,7 +134,6 @@ export const m1_4: Question[] = [
     explanation:
       'Theo Luật Tổ chức Chính phủ số 63/2025/QH15, nhiệm vụ thống nhất quản lý các lĩnh vực kinh tế, văn hóa, xã hội, giáo dục, quốc phòng, an ninh quốc gia... thuộc về Chính phủ.',
     citation: 'Luật Tổ chức Chính phủ số 63/2025/QH15',
-    needsReview: true,
   },
   {
     id: 295,
@@ -152,9 +149,8 @@ export const m1_4: Question[] = [
     },
     answer: 'C',
     explanation:
-      'Luật Cán bộ, công chức năm 2025 quy định nguyên tắc thi hành công vụ gồm: tuân thủ Hiến pháp và pháp luật; bảo vệ lợi ích của Nhà nước, quyền, lợi ích hợp pháp của tổ chức, công dân; công khai, minh bạch, đúng thẩm quyền và có sự kiểm tra, giám sát.',
-    citation: 'Luật Cán bộ, công chức năm 2025',
-    needsReview: true,
+      'Điều 2 Luật Cán bộ, công chức số 80/2025/QH15 quy định nguyên tắc thi hành công vụ gồm: tuân thủ Hiến pháp và pháp luật; bảo vệ lợi ích của Nhà nước, quyền, lợi ích hợp pháp của tổ chức, công dân; công khai, minh bạch, đúng thẩm quyền và có sự kiểm tra, giám sát.',
+    citation: 'Điều 2 Luật Cán bộ, công chức 80/2025/QH15',
   },
   {
     id: 296,
@@ -170,9 +166,8 @@ export const m1_4: Question[] = [
     },
     answer: 'D',
     explanation:
-      'Luật Cán bộ, công chức năm 2025 xác định nguyên tắc quản lý: bảo đảm sự lãnh đạo của Đảng CSVN, quản lý của Nhà nước; kết hợp tiêu chuẩn chức danh, vị trí việc làm và chỉ tiêu biên chế; tập trung dân chủ, chế độ trách nhiệm cá nhân.',
-    citation: 'Luật Cán bộ, công chức năm 2025',
-    needsReview: true,
+      'Điều 3 Luật Cán bộ, công chức số 80/2025/QH15 xác định nguyên tắc quản lý: bảo đảm sự lãnh đạo của Đảng CSVN, quản lý của Nhà nước; kết hợp tiêu chuẩn chức danh, vị trí việc làm và chỉ tiêu biên chế; tập trung dân chủ, chế độ trách nhiệm cá nhân.',
+    citation: 'Điều 3 Luật Cán bộ, công chức 80/2025/QH15',
   },
   {
     id: 297,
@@ -187,9 +182,8 @@ export const m1_4: Question[] = [
     },
     answer: 'A',
     explanation:
-      'Theo Luật Cán bộ, công chức năm 2025, biệt phái là việc công chức của cơ quan, tổ chức, đơn vị này được cử đến làm việc tại cơ quan, tổ chức, đơn vị khác theo yêu cầu nhiệm vụ trong một thời hạn nhất định.',
-    citation: 'Luật Cán bộ, công chức năm 2025',
-    needsReview: true,
+      'Theo Luật Cán bộ, công chức số 80/2025/QH15, biệt phái là việc công chức của cơ quan, tổ chức, đơn vị này được cử đến làm việc tại cơ quan, tổ chức, đơn vị khác theo yêu cầu nhiệm vụ trong một thời hạn nhất định.',
+    citation: 'Luật Cán bộ, công chức 80/2025/QH15',
   },
   {
     id: 298,
@@ -205,9 +199,8 @@ export const m1_4: Question[] = [
     },
     answer: 'B',
     explanation:
-      'Theo Luật Cán bộ, công chức năm 2025, việc quyết định chuyển cán bộ, công chức từ cơ quan, tổ chức, đơn vị này đến làm việc ở cơ quan, tổ chức, đơn vị khác gọi là Điều động.',
-    citation: 'Luật Cán bộ, công chức năm 2025',
-    needsReview: true,
+      'Theo Luật Cán bộ, công chức số 80/2025/QH15, việc quyết định chuyển cán bộ, công chức từ cơ quan, tổ chức, đơn vị này đến làm việc ở cơ quan, tổ chức, đơn vị khác gọi là Điều động.',
+    citation: 'Luật Cán bộ, công chức 80/2025/QH15',
   },
   {
     id: 299,
@@ -223,9 +216,8 @@ export const m1_4: Question[] = [
     },
     answer: 'C',
     explanation:
-      'Luật Cán bộ, công chức năm 2025 quy định nghĩa vụ hàng đầu của cán bộ, công chức đối với Đảng, Nhà nước và nhân dân là trung thành với Đảng CSVN, Nhà nước CHXHCN Việt Nam; bảo vệ danh dự Tổ quốc, lợi ích quốc gia; tôn trọng, tận tụy phục vụ nhân dân.',
-    citation: 'Luật Cán bộ, công chức năm 2025',
-    needsReview: true,
+      'Điều 6 Luật Cán bộ, công chức số 80/2025/QH15 quy định nghĩa vụ hàng đầu của cán bộ, công chức đối với Đảng, Nhà nước và nhân dân là trung thành với Đảng CSVN, Nhà nước CHXHCN Việt Nam; bảo vệ danh dự Tổ quốc, lợi ích quốc gia; tôn trọng, tận tụy phục vụ nhân dân.',
+    citation: 'Điều 6 Luật Cán bộ, công chức 80/2025/QH15',
   },
   {
     id: 300,
@@ -241,9 +233,8 @@ export const m1_4: Question[] = [
     },
     answer: 'D',
     explanation:
-      'Luật Cán bộ, công chức năm 2025 nghiêm cấm hành vi trốn tránh, thoái thác, đùn đẩy trách nhiệm; gây bè phái, mất đoàn kết; lợi dụng chức vụ, quyền hạn vụ lợi; tiết lộ bí mật nhà nước.',
-    citation: 'Luật Cán bộ, công chức năm 2025',
-    needsReview: true,
+      'Điều 14 Luật Cán bộ, công chức số 80/2025/QH15 nghiêm cấm hành vi trốn tránh, thoái thác, đùn đẩy trách nhiệm; gây bè phái, mất đoàn kết; lợi dụng chức vụ, quyền hạn vụ lợi; tiết lộ bí mật nhà nước.',
+    citation: 'Điều 14 Luật Cán bộ, công chức 80/2025/QH15',
   },
   {
     id: 301,
@@ -261,7 +252,6 @@ export const m1_4: Question[] = [
     explanation:
       'Điều 4 Luật Ban hành văn bản quy phạm pháp luật số 64/2025/QH15 quy định văn bản QPPL thuộc thẩm quyền ban hành của Bộ trưởng, Thủ trưởng cơ quan ngang Bộ là Thông tư.',
     citation: 'Điều 4 Luật Ban hành VBQPPL số 64/2025/QH15',
-    needsReview: true,
   },
   {
     id: 302,
@@ -279,7 +269,6 @@ export const m1_4: Question[] = [
     explanation:
       'Theo Điều 4 Luật Ban hành VBQPPL số 64/2025/QH15, công văn, chỉ thị hành chính hoặc thông báo nội bộ không chứa quy phạm pháp luật không thuộc Hệ thống văn bản QPPL.',
     citation: 'Điều 4 Luật Ban hành VBQPPL số 64/2025/QH15',
-    needsReview: true,
   },
   {
     id: 303,
@@ -311,9 +300,8 @@ export const m1_4: Question[] = [
     },
     answer: 'D',
     explanation:
-      'Khoản 5 Điều 2 Luật Dân quân tự vệ (VBHN 139/2026) định nghĩa Dân quân thường trực là lực lượng thường trực làm nhiệm vụ tại các địa bàn trọng điểm về quốc phòng.',
-    citation: 'Khoản 5 Điều 2 Luật DQTV (VBHN 139/2026)',
-    needsReview: true,
+      'Khoản 4 Điều 2 Luật Dân quân tự vệ 48/2019/QH14 (VBHN 139/2026) định nghĩa Dân quân thường trực là lực lượng thường trực làm nhiệm vụ tại các địa bàn trọng điểm về quốc phòng.',
+    citation: 'Khoản 4 Điều 2 Luật DQTV (VBHN 139/2026)',
   },
   {
     id: 305,
@@ -562,7 +550,6 @@ export const m1_4: Question[] = [
     explanation:
       'Điều 1 và Điều 2 Luật Sĩ quan QĐNDVN (VBHN 128/2026) khẳng định sĩ quan QĐNDVN là cán bộ của Đảng CSVN và Nhà nước CHXHCN Việt Nam, hoạt động trong lĩnh vực quân sự, được phong quân hàm cấp úy, tá, tướng và là lực lượng nòng cốt của Quân đội.',
     citation: 'Điều 1 & Điều 2 Luật Sĩ quan QĐNDVN (VBHN 128/2026)',
-    needsReview: true,
   },
   {
     id: 320,
@@ -578,9 +565,8 @@ export const m1_4: Question[] = [
     },
     answer: 'D',
     explanation:
-      'Điều 4 Luật Sĩ quan QĐNDVN (VBHN 128/2026) quy định sĩ quan đặt dưới sự lãnh đạo tuyệt đối, trực tiếp về mọi mặt của Đảng CSVN, sự thống lĩnh của Chủ tịch nước, sự quản lý thống nhất của Chính phủ và sự chỉ huy, quản lý trực tiếp của Bộ trưởng Bộ Quốc phòng.',
-    citation: 'Điều 4 Luật Sĩ quan QĐNDVN (VBHN 128/2026)',
-    needsReview: true,
+      'Điều 3 Luật Sĩ quan QĐNDVN (VBHN 128/2026) quy định đội ngũ sĩ quan đặt dưới sự lãnh đạo tuyệt đối, trực tiếp về mọi mặt của Đảng CSVN, sự thống lĩnh của Chủ tịch nước, sự quản lý thống nhất của Chính phủ và sự chỉ huy, quản lý trực tiếp của Bộ trưởng Bộ Quốc phòng.',
+    citation: 'Điều 3 Luật Sĩ quan QĐNDVN (VBHN 128/2026)',
   },
   {
     id: 321,
@@ -596,9 +582,8 @@ export const m1_4: Question[] = [
     },
     answer: 'A',
     explanation:
-      'Chương IV Luật Sĩ quan QĐNDVN (VBHN 128/2026) quy định nghĩa vụ sẵn sàng chiến đấu, hy sinh bảo vệ Tổ quốc, Đảng, Nhà nước, Nhân dân, chế độ XHCN và quyền hưởng tiền lương, phụ cấp, chính sách ưu đãi phù hợp tính chất đặc thù quân sự.',
-    citation: 'Chương IV Luật Sĩ quan QĐNDVN (VBHN 128/2026)',
-    needsReview: true,
+      'Chương III (Điều 26–37) Luật Sĩ quan QĐNDVN (VBHN 128/2026) quy định nghĩa vụ sẵn sàng chiến đấu, hy sinh bảo vệ Tổ quốc, Đảng, Nhà nước, Nhân dân, chế độ XHCN và quyền hưởng tiền lương, phụ cấp, chính sách ưu đãi phù hợp tính chất đặc thù quân sự.',
+    citation: 'Chương III (Điều 26–37) Luật Sĩ quan QĐNDVN (VBHN 128/2026)',
   },
   {
     id: 322,
@@ -765,7 +750,6 @@ export const m1_4: Question[] = [
     explanation:
       'Khoản 1 Điều 2 Luật DQTV (VBHN 139/2026) và Bài 9 HP1 định nghĩa DQTV là lực lượng vũ trang quần chúng không thoát ly sản xuất, công tác; tổ chức ở địa phương là dân quân, ở cơ quan, tổ chức, đơn vị sự nghiệp, tổ chức kinh tế là tự vệ.',
     citation: 'Khoản 1 Điều 2 Luật DQTV (VBHN 139/2026) & Bài 9 HP1',
-    needsReview: true,
   },
   {
     id: 332,
@@ -781,9 +765,8 @@ export const m1_4: Question[] = [
     },
     answer: 'D',
     explanation:
-      'Khoản 6 Điều 2 Luật DQTV (VBHN 139/2026) định nghĩa DQTV biển là lực lượng trong thành phần DQTV tổ chức ở xã ven biển, đảo và cơ quan, tổ chức có phương tiện hoạt động trên biển để làm nhiệm vụ trên các vùng biển Việt Nam.',
-    citation: 'Khoản 6 Điều 2 Luật DQTV (VBHN 139/2026)',
-    needsReview: true,
+      'Khoản 5 Điều 2 Luật DQTV 48/2019/QH14 (VBHN 139/2026) định nghĩa Dân quân tự vệ biển là lực lượng làm nhiệm vụ trên các hải đảo, vùng biển Việt Nam (tổ chức ở xã ven biển, đảo và cơ quan, tổ chức có phương tiện hoạt động trên biển).',
+    citation: 'Khoản 5 Điều 2 Luật DQTV (VBHN 139/2026)',
   },
   {
     id: 333,
@@ -799,9 +782,8 @@ export const m1_4: Question[] = [
     },
     answer: 'A',
     explanation:
-      'Theo Luật DQTV (VBHN 139/2026), mở rộng lực lượng DQTV là việc tăng thêm số lượng, quy mô tổ chức biên chế DQTV khi có lệnh động viên cục bộ, tổng động viên, tình trạng chiến tranh hoặc tình trạng khẩn cấp về quốc phòng.',
-    citation: 'Luật DQTV (VBHN 139/2026)',
-    needsReview: true,
+      'Khoản 6 Điều 2 Luật DQTV 48/2019/QH14 (VBHN 139/2026) định nghĩa mở rộng lực lượng DQTV là biện pháp bổ sung công dân trong độ tuổi chưa thực hiện NVQS, NV tham gia DQTV, công dân đã hoàn thành NV tham gia DQTV, quân nhân dự bị chưa sắp xếp vào đơn vị DBĐV cho đơn vị DQTV nhằm tăng quy mô tổ chức biên chế khi có tình huống quốc phòng.',
+    citation: 'Khoản 6 Điều 2 Luật DQTV (VBHN 139/2026)',
   },
   {
     id: 334,
@@ -819,7 +801,6 @@ export const m1_4: Question[] = [
     explanation:
       'Theo Luật DQTV (VBHN 139/2026), công tác DQTV là tổng thể các hoạt động tổ chức xây dựng, huấn luyện, hoạt động, bảo đảm chế độ chính sách và quản lý nhà nước đối với lực lượng DQTV.',
     citation: 'Luật DQTV (VBHN 139/2026)',
-    needsReview: true,
   },
   {
     id: 335,
@@ -853,7 +834,6 @@ export const m1_4: Question[] = [
     explanation:
       'Theo NQ 27-NQ/TW (28/8/2026) và Bài 6 HP1, cả nước được tổ chức thành 06 vùng kinh tế – xã hội chiến lược: Trung du và miền núi Bắc Bộ; Đồng bằng sông Hồng; Bắc Trung Bộ và Duyên hải Trung Bộ; Tây Nguyên; Đông Nam Bộ; Đồng bằng sông Cửu Long.',
     citation: 'NQ 27-NQ/TW (28/8/2026) & Bài 6 HP1',
-    needsReview: true,
   },
   {
     id: 337,

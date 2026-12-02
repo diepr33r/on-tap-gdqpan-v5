@@ -631,7 +631,7 @@ export const m2_1: Question[] = [
       A: 'Tôn Tử',
       B: 'Ph. Ăngghen',
       C: 'V.I. Lênin',
-      D: 'C.Ph.Claudơvít (Carl von Clausewitz)',
+      D: 'C.Ph. Claudơvít',
     },
     answer: 'D',
     explanation:

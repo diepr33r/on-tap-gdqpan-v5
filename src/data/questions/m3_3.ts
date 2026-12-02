@@ -255,8 +255,8 @@ export const m3_3: Question[] = [
     },
     answer: 'C',
     explanation:
-      'Theo khoản 6 Điều 2 Nghị định 142/2016/NĐ-CP, "chủ quyền quốc gia trên không gian mạng" được hiểu là tất cả các quyền của Nhà nước đối với không gian mạng, phù hợp với quy định của luật pháp quốc tế.',
-    citation: 'Khoản 6 Điều 2 Nghị định 142/2016/NĐ-CP',
+      'Theo khoản 6 Điều 3 Nghị định 142/2016/NĐ-CP, "chủ quyền quốc gia trên không gian mạng" được hiểu là tất cả các quyền của Nhà nước đối với không gian mạng, phù hợp với quy định của luật pháp quốc tế.',
+    citation: 'Khoản 6 Điều 3 Nghị định 142/2016/NĐ-CP',
   },
   {
     id: 1284,

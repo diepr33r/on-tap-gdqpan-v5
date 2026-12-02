@@ -148,9 +148,8 @@ export const m1_6: Question[] = [
     },
     answer: 'A',
     explanation:
-      'Nghị định 91/2026/NĐ-CP quy định nguyên tắc đặt tên CSGDĐH phải không gây nhầm lẫn về loại hình, sở hữu, cơ quan chủ quản, không trùng lặp và không vi phạm truyền thống lịch sử, văn hóa, đạo đức, thuần phong mỹ tục.',
-    citation: 'Nghị định 91/2026/NĐ-CP',
-    needsReview: true,
+      'Điều 3 Nghị định 91/2026/NĐ-CP (30/03/2026) quy định nguyên tắc đặt tên CSGDĐH phải không gây nhầm lẫn về loại hình, sở hữu, cơ quan chủ quản, không trùng lặp và không vi phạm truyền thống lịch sử, văn hóa, đạo đức, thuần phong mỹ tục.',
+    citation: 'Điều 3 Nghị định 91/2026/NĐ-CP (30/03/2026)',
   },
   {
     id: 430,
@@ -251,9 +250,8 @@ export const m1_6: Question[] = [
     },
     answer: 'C',
     explanation:
-      'Nghị định 91/2026/NĐ-CP quy định cấu trúc tên tiếng Việt của CSGDĐH gồm: cụm từ xác định loại hình/mô hình ("Trường đại học", "Học viện", "Đại học") + cụm từ xác định lĩnh vực/ngành nghề đào tạo (nếu có) + tên riêng.',
-    citation: 'Nghị định 91/2026/NĐ-CP',
-    needsReview: true,
+      'Điều 3 Nghị định 91/2026/NĐ-CP (30/03/2026) quy định cấu trúc tên tiếng Việt của CSGDĐH gồm: cụm từ xác định loại hình/mô hình ("Trường đại học", "Học viện", "Đại học") + cụm từ xác định lĩnh vực/ngành nghề đào tạo (nếu có) + tên riêng.',
+    citation: 'Điều 3 Nghị định 91/2026/NĐ-CP (30/03/2026)',
   },
   {
     id: 436,

@@ -314,7 +314,6 @@ export const m1_3: Question[] = [
     explanation:
       'Điều 13 Thông tư 19/2025/TT-BGDĐT quy định các biện pháp mang tính giáo dục đối với học sinh ngoài đối tượng tiểu học là nhắc nhở, phê bình và yêu cầu viết bản tự kiểm điểm.',
     citation: 'Điều 13 TT 19/2025/TT-BGDĐT',
-    needsReview: true,
   },
   {
     id: 220,
@@ -629,7 +628,7 @@ export const m1_3: Question[] = [
       'Chương trình giáo dục Quốc phòng và an ninh ban hành kèm theo Thông tư 05/2020/TT-BGDĐT không áp dụng với đối tượng nào sau đây?',
     options: {
       A: 'Học sinh trường trung cấp sư phạm',
-      B: 'Học sinh trường trung học phổ thông (hoặc sinh viên các trường công an, quân đội đào tạo chuyên ngành riêng)',
+      B: 'Học sinh trường trung học phổ thông',
       C: 'Sinh viên trường cao đẳng sư phạm',
       D: 'Sinh viên cơ sở giáo dục đại học',
     },
@@ -670,8 +669,7 @@ export const m1_3: Question[] = [
     answer: 'D',
     explanation:
       'Theo Thông tư số 39/2026/TT-BGDĐT, tiêu chuẩn cá nhân tham gia biên soạn giáo trình GDQPAN phải có tối thiểu 05 năm trực tiếp giảng dạy môn học này tại các cơ sở giáo dục.',
-    citation: 'TT 39/2026/TT-BGDĐT',
-    needsReview: true,
+    citation: 'TT 39/2026/TT-BGDĐT (12/05/2026)',
   },
   {
     id: 241,
@@ -739,8 +737,7 @@ export const m1_3: Question[] = [
     answer: 'D',
     explanation:
       'Để bảo đảm tính khách quan, Thông tư 39/2026/TT-BGDĐT quy định cá nhân tham gia biên soạn, biên tập hoặc có liên quan trực tiếp đến bản thảo giáo trình không được tham gia Hội đồng thẩm định.',
-    citation: 'TT 39/2026/TT-BGDĐT',
-    needsReview: true,
+    citation: 'TT 39/2026/TT-BGDĐT (12/05/2026)',
   },
   {
     id: 245,
@@ -757,8 +754,7 @@ export const m1_3: Question[] = [
     answer: 'A',
     explanation:
       'Theo Thông tư 39/2026/TT-BGDĐT, giáo trình GDQPAN được Bộ GD&ĐT phê duyệt, ban hành là tài liệu giảng dạy, học tập chính thức sử dụng thống nhất trong các cơ sở giáo dục theo chương trình môn học GDQPAN.',
-    citation: 'TT 39/2026/TT-BGDĐT',
-    needsReview: true,
+    citation: 'TT 39/2026/TT-BGDĐT (12/05/2026)',
   },
   {
     id: 246,
@@ -775,8 +771,7 @@ export const m1_3: Question[] = [
     answer: 'B',
     explanation:
       'Theo Thông tư 39/2026/TT-BGDĐT, Bộ trưởng Bộ Giáo dục và Đào tạo quyết định thành lập Hội đồng thẩm định Giáo trình GDQPAN trong các cơ sở giáo dục.',
-    citation: 'TT 39/2026/TT-BGDĐT',
-    needsReview: true,
+    citation: 'TT 39/2026/TT-BGDĐT (12/05/2026)',
   },
   {
     id: 247,
@@ -1434,8 +1429,7 @@ export const m1_3: Question[] = [
     answer: 'A',
     explanation:
       'Theo điểm c khoản 4 Điều 23 Luật GDĐH 125/2025 và TT 39/2026, giáo trình GDQPAN mới phải tuân thủ quy trình biên soạn, được Hội đồng thẩm định đánh giá và Bộ Giáo dục và Đào tạo phê duyệt, ban hành.',
-    citation: 'Điểm c khoản 4 Điều 23 Luật GDĐH 125/2025 & TT 39/2026',
-    needsReview: true,
+    citation: 'Điểm c khoản 4 Điều 23 Luật GDĐH 125/2025 & TT 39/2026/TT-BGDĐT',
   },
   {
     id: 286,
