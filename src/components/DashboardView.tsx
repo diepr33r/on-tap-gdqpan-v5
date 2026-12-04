@@ -232,7 +232,7 @@ export function DashboardView({ progress, onOpenTopic, onNavigate }: DashboardVi
                 <strong className="text-army-700 dark:text-brass-300">
                   {MEMORY_STATS.byCategory.code} Điều, Chương &amp; Văn bản
                 </strong>
-                . Có bảng che đáp án tự dò và đề kiểm tra nhanh 10/20/30 câu.
+                . Có bảng che đáp án tự dò và đề kiểm tra nhanh 40/100/188 câu.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">

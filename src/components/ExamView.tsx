@@ -802,14 +802,38 @@ export function ExamView({ onSaveAttempt, onRecordAnswer }: ExamViewProps) {
                     })}
                   </div>
 
-                  <div className="mt-3 rounded-xl bg-army-50/70 p-3 text-xs leading-relaxed text-slate-700 dark:bg-army-950/70 dark:text-slate-200">
-                    <div className="mb-1 flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-army-700 dark:text-brass-300">Giải thích:</span>
+                  <div
+                    className={`mt-3 rounded-xl p-3 text-xs leading-relaxed text-slate-700 dark:text-slate-200 ${
+                      isCorrect
+                        ? 'bg-army-50/70 dark:bg-army-950/70'
+                        : 'border border-rose-200/90 bg-rose-50/60 dark:border-rose-800/60 dark:bg-rose-950/30'
+                    }`}
+                  >
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`font-bold ${
+                          isCorrect
+                            ? 'text-army-700 dark:text-brass-300'
+                            : 'text-rose-700 dark:text-rose-300'
+                        }`}
+                      >
+                        {isCorrect ? 'Giải thích:' : 'Vì sao sai & Giải thích chi tiết:'}
+                      </span>
                       <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-army-700 ring-1 ring-army-200 dark:bg-army-900 dark:text-army-200 dark:ring-army-700">
-                        <BookMarked className="h-3 w-3 text-brass-600" />
+                        <BookMarked className="h-3 w-3 text-brass-600 dark:text-brass-400" />
                         {question.citation}
                       </span>
                     </div>
+
+                    {!isCorrect && (
+                      <div className="mb-2 rounded-lg border border-emerald-300/90 bg-emerald-50/90 px-2.5 py-1.5 text-emerald-950 dark:border-emerald-700/70 dark:bg-emerald-950/50 dark:text-emerald-100">
+                        <strong className="font-extrabold text-emerald-800 dark:text-emerald-300">
+                          Đáp án đúng là {question.answer}:
+                        </strong>{' '}
+                        <span className="font-medium">{question.options[question.answer]}</span>
+                      </div>
+                    )}
+
                     <p className="whitespace-pre-line">{question.explanation}</p>
                   </div>
                 </article>

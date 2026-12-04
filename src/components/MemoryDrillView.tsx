@@ -1,11 +1,12 @@
 import {
-  AlertTriangle,
   Award,
   BookOpenText,
   CalendarClock,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Eye,
   EyeOff,
   FileText,
@@ -24,7 +25,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PARTS, TOPIC_MAP } from '../data/metadata';
 import type { OptionKey, PartId, PracticeFilter, UserProgressData } from '../types/quiz';
 import {
@@ -55,11 +56,12 @@ const STATUS_OPTIONS: { id: PracticeFilter; label: string }[] = [
   { id: 'bookmarked', label: 'Đánh dấu sao' },
 ];
 
-const QUICK_TEST_COUNTS = [10, 20, 30] as const;
+const QUICK_TEST_COUNTS = [40, 100, 188] as const;
+type QuickTestCount = (typeof QUICK_TEST_COUNTS)[number];
 
 interface QuickTestState {
   phase: 'setup' | 'running' | 'result';
-  count: number;
+  count: QuickTestCount;
   scope: 'all' | 'filtered';
   entries: MemoryQuestionEntry[];
   optionOrders: Record<number, OptionKey[]>;
@@ -121,6 +123,8 @@ export function MemoryDrillView({
   const [customOrderIds, setCustomOrderIds] = useState<number[] | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sessionSelection, setSessionSelection] = useState<Record<number, OptionKey | null>>({});
+  const [showCorrectExplain, setShowCorrectExplain] = useState<Record<number, boolean>>({});
+  const [quickReviewExpanded, setQuickReviewExpanded] = useState<Record<number, boolean>>({});
 
   // Mode 2: Table cheat-sheet state
   const [hideAnswers, setHideAnswers] = useState(false);
@@ -129,7 +133,7 @@ export function MemoryDrillView({
   // Mode 3: Quick test state
   const [quickTest, setQuickTest] = useState<QuickTestState>({
     phase: 'setup',
-    count: 20,
+    count: 40,
     scope: 'all',
     entries: [],
     optionOrders: {},
@@ -137,6 +141,8 @@ export function MemoryDrillView({
     currentIdx: 0,
     reviewOnlyWrong: false,
   });
+  const [navExpanded, setNavExpanded] = useState(false);
+  const activePillRef = useRef<HTMLButtonElement | null>(null);
 
   // Overall progress on memory bank
   const memoryProgressStats = useMemo(() => {
@@ -247,27 +253,61 @@ export function MemoryDrillView({
   // =====================================================================
   // MODE 3: QUICK TEST HELPERS
   // =====================================================================
+  const activePool = useMemo<MemoryQuestionEntry[]>(
+    () =>
+      quickTest.scope === 'filtered' && filteredEntries.length > 0
+        ? filteredEntries
+        : MEMORY_QUESTIONS,
+    [quickTest.scope, filteredEntries]
+  );
+
+  const actualTestCount =
+    quickTest.scope === 'all' && quickTest.count >= MEMORY_STATS.total
+      ? activePool.length
+      : Math.min(quickTest.count, activePool.length);
+
   const startQuickTest = useCallback(
-    (pool: MemoryQuestionEntry[], desiredCount: number, scope: 'all' | 'filtered') => {
+    (
+      pool: MemoryQuestionEntry[],
+      desiredCount: number,
+      scope: 'all' | 'filtered',
+      configuredCount?: QuickTestCount
+    ) => {
       if (pool.length === 0) return;
-      const picked = shuffleArray(pool).slice(0, Math.min(desiredCount, pool.length));
+      const takeCount =
+        scope === 'all' && desiredCount >= MEMORY_QUESTIONS.length
+          ? pool.length
+          : Math.min(desiredCount, pool.length);
+      const picked = shuffleArray(pool).slice(0, takeCount);
       const orders: Record<number, OptionKey[]> = {};
       for (const entry of picked) {
         orders[entry.question.id] = shuffleArray([...OPTION_KEYS]);
       }
-      setQuickTest({
+      setNavExpanded(false);
+      setQuickReviewExpanded({});
+      setQuickTest((prev) => ({
         phase: 'running',
-        count: desiredCount,
+        count: configuredCount ?? prev.count,
         scope,
         entries: picked,
         optionOrders: orders,
         answers: {},
         currentIdx: 0,
         reviewOnlyWrong: false,
-      });
+      }));
     },
     []
   );
+
+  useEffect(() => {
+    if (mode === 'quick-test' && quickTest.phase === 'running') {
+      activePillRef.current?.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest',
+        behavior: 'smooth',
+      });
+    }
+  }, [mode, quickTest.phase, quickTest.currentIdx]);
 
   const handleSelectQuickAnswer = useCallback((questionId: number, originalKey: OptionKey) => {
     setQuickTest((prev) => ({
@@ -472,7 +512,7 @@ export function MemoryDrillView({
             }`}
           >
             <ListChecks className="h-4 w-4" />
-            <span>3. Kiểm tra nhanh (10/20/30)</span>
+            <span>3. Kiểm tra nhanh ({quickTest.count} câu số liệu)</span>
           </button>
         </div>
       </section>
@@ -831,69 +871,169 @@ export function MemoryDrillView({
                   </div>
 
                   {/* Answer Feedback + Key Badges + Explanation + Citation (ONLY AFTER ANSWERING) */}
-                  {answered && (
-                    <div className="mt-5 space-y-3 rounded-xl border border-army-200/90 bg-army-50/60 p-4 dark:border-army-700/80 dark:bg-army-950/70">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 text-sm font-bold">
-                          {isCorrect ? (
-                            <>
-                              <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                              <span className="text-emerald-700 dark:text-emerald-300">
-                                Chính xác! Bạn đã nhớ chuẩn số liệu.
+                  {answered &&
+                    (() => {
+                      const pickedIdx = currentOptionOrder.indexOf(selectedOrig);
+                      const correctIdx = currentOptionOrder.indexOf(q.answer);
+                      const pickedDisplayLabel =
+                        pickedIdx >= 0 ? OPTION_KEYS[pickedIdx] : selectedOrig;
+                      const correctDisplayLabel =
+                        correctIdx >= 0 ? OPTION_KEYS[correctIdx] : q.answer;
+                      const isExplainOpen = Boolean(showCorrectExplain[q.id]);
+
+                      const handleRetry = () => {
+                        setSessionSelection((prev) => ({ ...prev, [q.id]: null }));
+                        setShowCorrectExplain((prev) => ({ ...prev, [q.id]: false }));
+                      };
+
+                      if (isCorrect) {
+                        return (
+                          <div className="mt-5 space-y-3 rounded-xl border border-emerald-300 bg-emerald-50/80 p-4 dark:border-emerald-700/70 dark:bg-emerald-950/40">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                <span>Chính xác! Bạn đã nhớ chuẩn số liệu.</span>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setShowCorrectExplain((prev) => ({
+                                      ...prev,
+                                      [q.id]: !prev[q.id],
+                                    }))
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100/70 dark:border-emerald-700 dark:bg-army-900 dark:text-emerald-300 dark:hover:bg-emerald-900/40"
+                                >
+                                  {isExplainOpen ? (
+                                    <>
+                                      <span>Ẩn giải thích</span>
+                                      <ChevronUp className="h-3.5 w-3.5" />
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span>Xem giải thích &amp; căn cứ</span>
+                                      <ChevronDown className="h-3.5 w-3.5" />
+                                    </>
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleRetry}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-army-700 dark:bg-army-900 dark:text-slate-200"
+                                >
+                                  <RotateCcw className="h-3.5 w-3.5" />
+                                  <span>Làm lại</span>
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Chốt số cần nhớ gọn trên 1 hàng */}
+                            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-brass-300/80 bg-brass-50/90 px-3 py-1.5 dark:border-brass-700/60 dark:bg-brass-900/25">
+                              <span className="text-[11px] font-extrabold uppercase tracking-wider text-brass-900 dark:text-brass-300">
+                                Chốt số cần nhớ:
                               </span>
-                            </>
-                          ) : (
-                            <>
-                              <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
-                              <span className="text-rose-700 dark:text-rose-300">
-                                Chưa chính xác — đã lưu vào Sổ tay câu sai để ôn lại.
+                              {currentEntry.keyBadges.map((badge, i) => (
+                                <span
+                                  key={i}
+                                  className="rounded-md bg-brass-500 px-2 py-0.5 text-xs font-extrabold text-army-950 shadow-sm"
+                                >
+                                  {badge}
+                                </span>
+                              ))}
+                            </div>
+
+                            {isExplainOpen && (
+                              <div className="space-y-2.5 border-t border-emerald-200/80 pt-3 dark:border-emerald-800/60">
+                                <div className="flex items-start gap-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
+                                  <BookOpenText className="mt-0.5 h-4 w-4 shrink-0 text-army-600 dark:text-brass-400" />
+                                  <p>
+                                    <HighlightedText text={q.explanation} enabled />
+                                  </p>
+                                </div>
+                                <div className="flex items-start gap-2 text-xs font-medium text-army-800 dark:text-army-200">
+                                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-brass-600 dark:text-brass-400" />
+                                  <span>Căn cứ: {q.citation}</span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div className="mt-5 space-y-3 rounded-xl border border-rose-300 bg-rose-50/75 p-4 dark:border-rose-800/70 dark:bg-rose-950/35">
+                          {/* 1. Dòng cảnh báo */}
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-sm font-bold text-rose-700 dark:text-rose-300">
+                              <XCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
+                              <span>Chưa chính xác — Đã lưu vào Sổ tay câu sai để ôn lại.</span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={handleRetry}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100/70 dark:border-rose-700 dark:bg-army-900 dark:text-rose-200 dark:hover:bg-rose-900/40"
+                            >
+                              <RotateCcw className="h-3.5 w-3.5" />
+                              <span>Làm lại</span>
+                            </button>
+                          </div>
+
+                          {/* 2. Đối chiếu nhanh phương án vừa chọn */}
+                          <div className="rounded-lg border border-rose-200/90 bg-rose-100/75 px-3 py-2 text-xs leading-relaxed text-rose-900 dark:border-rose-800/60 dark:bg-rose-900/30 dark:text-rose-200">
+                            <strong className="font-bold">Bạn chọn ({pickedDisplayLabel}):</strong>{' '}
+                            <HighlightedText text={q.options[selectedOrig]} enabled />
+                          </div>
+
+                          {/* 3. Đáp án đúng ngay trong phần giải thích + Chốt số cần nhớ */}
+                          <div className="space-y-2 rounded-lg border border-emerald-300 bg-emerald-50/95 px-3.5 py-2.5 text-sm leading-relaxed text-emerald-950 dark:border-emerald-700/70 dark:bg-emerald-950/50 dark:text-emerald-100">
+                            <div className="flex items-start gap-2">
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                              <div>
+                                <strong className="font-extrabold text-emerald-800 dark:text-emerald-300">
+                                  Đáp án đúng là {correctDisplayLabel}:
+                                </strong>{' '}
+                                <span className="font-medium">
+                                  <HighlightedText text={q.options[q.answer]} enabled />
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5 border-t border-emerald-200/80 pt-2 dark:border-emerald-800/60">
+                              <span className="text-[11px] font-extrabold uppercase tracking-wider text-brass-900 dark:text-brass-300">
+                                Chốt số cần nhớ:
                               </span>
-                            </>
-                          )}
+                              {currentEntry.keyBadges.map((badge, i) => (
+                                <span
+                                  key={i}
+                                  className="rounded-md bg-brass-500 px-2 py-0.5 text-xs font-extrabold text-army-950 shadow-sm"
+                                >
+                                  {badge}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* 4. Vì sao sai & Giải thích chi tiết + Căn cứ */}
+                          <div className="space-y-2">
+                            <div className="text-xs font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300">
+                              Vì sao sai / Giải thích chi tiết:
+                            </div>
+                            <div className="flex items-start gap-2 text-xs leading-relaxed text-slate-800 dark:text-slate-100 sm:text-sm">
+                              <BookOpenText className="mt-0.5 h-4 w-4 shrink-0 text-army-600 dark:text-brass-400" />
+                              <p>
+                                <HighlightedText text={q.explanation} enabled />
+                              </p>
+                            </div>
+                            <div className="flex items-start gap-2 border-t border-rose-200/80 pt-2.5 text-xs font-medium text-army-800 dark:border-rose-800/50 dark:text-army-200">
+                              <FileText className="mt-0.5 h-4 w-4 shrink-0 text-brass-600 dark:text-brass-400" />
+                              <span>Căn cứ: {q.citation}</span>
+                            </div>
+                          </div>
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setSessionSelection((prev) => ({ ...prev, [q.id]: null }))
-                          }
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-army-700 dark:bg-army-900 dark:text-slate-200"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          <span>Làm lại</span>
-                        </button>
-                      </div>
-
-                      {/* Chốt số cần nhớ */}
-                      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-brass-300/80 bg-brass-50/90 px-3 py-2 dark:border-brass-700/60 dark:bg-brass-900/25">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-brass-900 dark:text-brass-300">
-                          Chốt số cần nhớ:
-                        </span>
-                        {currentEntry.keyBadges.map((badge, i) => (
-                          <span
-                            key={i}
-                            className="rounded-md bg-brass-500 px-2 py-0.5 text-xs font-extrabold text-army-950 shadow-sm"
-                          >
-                            {badge}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Explanation */}
-                      <div className="flex items-start gap-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
-                        <BookOpenText className="mt-0.5 h-4 w-4 shrink-0 text-army-600 dark:text-brass-400" />
-                        <p>
-                          <HighlightedText text={q.explanation} enabled />
-                        </p>
-                      </div>
-
-                      {/* Legal citation */}
-                      <div className="flex items-start gap-2 border-t border-army-200/70 pt-2.5 text-xs font-medium text-army-800 dark:border-army-800 dark:text-army-200">
-                        <FileText className="mt-0.5 h-4 w-4 shrink-0 text-brass-600 dark:text-brass-400" />
-                        <span>Căn cứ: {q.citation}</span>
-                      </div>
-                    </div>
-                  )}
+                      );
+                    })()}
 
                   {/* Footer Navigation & Shortcut Hint */}
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-army-800">
@@ -1038,7 +1178,7 @@ export function MemoryDrillView({
       )}
 
       {/* =================================================================
-          MODE 3: KIỂM TRA NHANH SỐ LIỆU (10 / 20 / 30 CÂU NGẪU NHIÊN)
+          MODE 3: KIỂM TRA NHANH SỐ LIỆU (40 / 100 / 188 CÂU NGẪU NHIÊN)
          ================================================================= */}
       {mode === 'quick-test' && (
         <>
@@ -1107,38 +1247,57 @@ export function MemoryDrillView({
                     Số lượng câu hỏi
                   </span>
                   <div className="grid grid-cols-3 gap-2.5">
-                    {QUICK_TEST_COUNTS.map((cnt) => (
-                      <button
-                        key={cnt}
-                        type="button"
-                        onClick={() => setQuickTest((prev) => ({ ...prev, count: cnt }))}
-                        className={`rounded-xl border py-3 text-center transition ${
-                          quickTest.count === cnt
-                            ? 'border-army-600 bg-army-600 text-white shadow-sm dark:border-brass-500 dark:bg-brass-500 dark:text-army-950'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-army-300 dark:border-army-700 dark:bg-army-950 dark:text-slate-200'
-                        }`}
-                      >
-                        <div className="text-xl font-extrabold">{cnt}</div>
-                        <div className="text-[11px] opacity-85">câu ngẫu nhiên</div>
-                      </button>
-                    ))}
+                    {QUICK_TEST_COUNTS.map((cnt) => {
+                      const isFullBank =
+                        quickTest.scope === 'all' && cnt >= MEMORY_STATS.total;
+                      return (
+                        <button
+                          key={cnt}
+                          type="button"
+                          onClick={() => setQuickTest((prev) => ({ ...prev, count: cnt }))}
+                          className={`rounded-xl border py-3 text-center transition ${
+                            quickTest.count === cnt
+                              ? 'border-army-600 bg-army-600 text-white shadow-sm dark:border-brass-500 dark:bg-brass-500 dark:text-army-950'
+                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-army-300 dark:border-army-700 dark:bg-army-950 dark:text-slate-200'
+                          }`}
+                        >
+                          <div className="text-lg font-extrabold sm:text-xl">
+                            {isFullBank ? `${MEMORY_QUESTIONS.length} câu` : `${cnt} câu`}
+                          </div>
+                          <div className="text-[11px] opacity-85">
+                            {isFullBank ? '(Tất cả)' : 'ngẫu nhiên'}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    const pool =
-                      quickTest.scope === 'filtered' && filteredEntries.length > 0
-                        ? filteredEntries
-                        : MEMORY_QUESTIONS;
-                    startQuickTest(pool, quickTest.count, quickTest.scope);
-                  }}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brass-500 px-6 py-3.5 text-sm font-extrabold text-army-950 shadow-sm transition hover:bg-brass-400"
-                >
-                  <Play className="h-4 w-4 fill-current" />
-                  <span>Bắt đầu kiểm tra nhanh</span>
-                </button>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      startQuickTest(activePool, actualTestCount, quickTest.scope, quickTest.count)
+                    }
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brass-500 px-6 py-3.5 text-sm font-extrabold text-army-950 shadow-sm transition hover:bg-brass-400"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    <span>Bắt đầu kiểm tra ({actualTestCount} câu)</span>
+                  </button>
+                  {activePool.length < quickTest.count && (
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      Nguồn đang chọn hiện có{' '}
+                      <strong className="text-army-700 dark:text-brass-300">
+                        {activePool.length}
+                      </strong>{' '}
+                      câu — hệ thống sẽ bốc toàn bộ{' '}
+                      <strong className="text-army-700 dark:text-brass-300">
+                        {actualTestCount}
+                      </strong>{' '}
+                      câu ngẫu nhiên.
+                    </p>
+                  )}
+                </div>
               </div>
             </section>
           )}
@@ -1182,28 +1341,80 @@ export function MemoryDrillView({
                     </div>
                   </div>
 
-                  {/* Question Navigator Pills */}
-                  <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-3 dark:border-army-800 dark:bg-army-900/40">
-                    {quickTest.entries.map((item, idx) => {
-                      const isDone = Boolean(quickTest.answers[item.question.id]);
-                      const isCurrent = idx === quickTest.currentIdx;
-                      return (
+                  {/* Question Navigator Pills + Mini Progress Bar */}
+                  <div className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-3 dark:border-army-800 dark:bg-army-900/40">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2 dark:border-army-800/80">
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                        <span className="shrink-0 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                          Đã làm{' '}
+                          <strong className="text-army-700 dark:text-brass-300">
+                            {answeredCount}/{quickTest.entries.length}
+                          </strong>{' '}
+                          câu
+                        </span>
+                        <div className="h-1.5 max-w-[180px] flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-army-800">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-army-600 to-brass-500 transition-all duration-300"
+                            style={{
+                              width: `${
+                                quickTest.entries.length > 0
+                                  ? Math.round((answeredCount / quickTest.entries.length) * 100)
+                                  : 0
+                              }%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      {quickTest.entries.length > 40 && (
                         <button
-                          key={item.question.id}
                           type="button"
-                          onClick={() => setQuickTest((prev) => ({ ...prev, currentIdx: idx }))}
-                          className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold transition ${
-                            isCurrent
-                              ? 'bg-brass-500 text-army-950 ring-2 ring-brass-300'
-                              : isDone
-                                ? 'bg-army-600 text-white dark:bg-army-500'
-                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-army-800 dark:text-slate-300'
-                          }`}
+                          onClick={() => setNavExpanded((prev) => !prev)}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 transition hover:bg-slate-100 dark:border-army-700 dark:bg-army-950 dark:text-slate-300 dark:hover:bg-army-800"
                         >
-                          {idx + 1}
+                          {navExpanded ? (
+                            <>
+                              <ChevronUp className="h-3.5 w-3.5" />
+                              <span>Thu gọn bảng câu hỏi</span>
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="h-3.5 w-3.5" />
+                              <span>Mở rộng bảng câu hỏi</span>
+                            </>
+                          )}
                         </button>
-                      );
-                    })}
+                      )}
+                    </div>
+                    <div
+                      className={`flex flex-wrap gap-1.5 ${
+                        quickTest.entries.length > 40 && !navExpanded
+                          ? 'max-h-36 overflow-y-auto pr-1'
+                          : ''
+                      }`}
+                    >
+                      {quickTest.entries.map((item, idx) => {
+                        const isDone = Boolean(quickTest.answers[item.question.id]);
+                        const isCurrent = idx === quickTest.currentIdx;
+                        return (
+                          <button
+                            key={item.question.id}
+                            ref={isCurrent ? activePillRef : undefined}
+                            type="button"
+                            onClick={() => setQuickTest((prev) => ({ ...prev, currentIdx: idx }))}
+                            className={`flex h-7 min-w-[2.1rem] shrink-0 items-center justify-center rounded-lg px-1 text-[11px] font-bold tabular-nums transition ${
+                              isCurrent
+                                ? 'bg-brass-500 text-army-950 ring-2 ring-brass-300'
+                                : isDone
+                                  ? 'bg-army-600 text-white dark:bg-army-500'
+                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-army-800 dark:text-slate-300'
+                            }`}
+                          >
+                            {idx + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* Active Question Card (No spoilers during test!) */}
@@ -1341,7 +1552,12 @@ export function MemoryDrillView({
                           <button
                             type="button"
                             onClick={() =>
-                              startQuickTest(quickTestSummary.wrongEntries, wrongCount, quickTest.scope)
+                              startQuickTest(
+                                quickTestSummary.wrongEntries,
+                                quickTestSummary.wrongEntries.length,
+                                quickTest.scope,
+                                quickTest.count
+                              )
                             }
                             className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-500"
                           >
@@ -1351,17 +1567,18 @@ export function MemoryDrillView({
                         )}
                         <button
                           type="button"
-                          onClick={() => {
-                            const pool =
-                              quickTest.scope === 'filtered' && filteredEntries.length > 0
-                                ? filteredEntries
-                                : MEMORY_QUESTIONS;
-                            startQuickTest(pool, quickTest.count, quickTest.scope);
-                          }}
+                          onClick={() =>
+                            startQuickTest(
+                              activePool,
+                              actualTestCount,
+                              quickTest.scope,
+                              quickTest.count
+                            )
+                          }
                           className="inline-flex items-center gap-1.5 rounded-xl bg-brass-500 px-4 py-2.5 text-xs font-extrabold text-army-950 shadow-sm hover:bg-brass-400"
                         >
                           <Shuffle className="h-4 w-4" />
-                          <span>Đề mới ({quickTest.count} câu)</span>
+                          <span>Đề mới ({actualTestCount} câu)</span>
                         </button>
                         <button
                           type="button"
@@ -1417,6 +1634,15 @@ export function MemoryDrillView({
                       const q = entry.question;
                       const chosen = quickTest.answers[q.id];
                       const ok = chosen === q.answer;
+                      const order = quickTest.optionOrders[q.id] ?? OPTION_KEYS;
+                      const pickedIdx = chosen ? order.indexOf(chosen) : -1;
+                      const correctIdx = order.indexOf(q.answer);
+                      const pickedLabel =
+                        pickedIdx >= 0 ? OPTION_KEYS[pickedIdx] : chosen ?? '';
+                      const correctLabel =
+                        correctIdx >= 0 ? OPTION_KEYS[correctIdx] : q.answer;
+                      const isCorrectExpanded = Boolean(quickReviewExpanded[q.id]);
+
                       return (
                         <div
                           key={q.id}
@@ -1448,32 +1674,109 @@ export function MemoryDrillView({
                             {q.question}
                           </p>
 
-                          {!ok && chosen && (
-                            <p className="mt-2 rounded-lg bg-rose-100/80 px-3 py-2 text-xs text-rose-900 dark:bg-rose-900/30 dark:text-rose-200">
-                              <strong>Bạn chọn:</strong>{' '}
-                              <HighlightedText text={q.options[chosen]} enabled />
-                            </p>
-                          )}
+                          {!ok ? (
+                            <div className="mt-2.5 space-y-2">
+                              {chosen && (
+                                <p className="rounded-lg border border-rose-200/80 bg-rose-100/80 px-3 py-2 text-xs leading-relaxed text-rose-900 dark:border-rose-800/60 dark:bg-rose-900/30 dark:text-rose-200">
+                                  <strong>Bạn chọn ({pickedLabel}):</strong>{' '}
+                                  <HighlightedText text={q.options[chosen]} enabled />
+                                </p>
+                              )}
 
-                          <div className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-xs text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-100">
-                            <div className="flex flex-wrap items-center gap-1.5 pb-1.5">
-                              <span className="font-extrabold uppercase text-brass-800 dark:text-brass-300">
-                                Chốt số chuẩn:
-                              </span>
-                              {entry.keyBadges.map((b, i) => (
-                                <span
-                                  key={i}
-                                  className="rounded bg-brass-500 px-1.5 py-0.5 text-[11px] font-extrabold text-army-950"
-                                >
-                                  {b}
-                                </span>
-                              ))}
+                              <div className="space-y-2 rounded-lg border border-emerald-300 bg-emerald-50/90 px-3 py-2.5 text-xs text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-100">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-extrabold uppercase text-brass-800 dark:text-brass-300">
+                                    Chốt số chuẩn:
+                                  </span>
+                                  {entry.keyBadges.map((b, i) => (
+                                    <span
+                                      key={i}
+                                      className="rounded bg-brass-500 px-1.5 py-0.5 text-[11px] font-extrabold text-army-950"
+                                    >
+                                      {b}
+                                    </span>
+                                  ))}
+                                </div>
+
+                                <p className="text-sm font-medium leading-relaxed">
+                                  <strong className="font-extrabold text-emerald-800 dark:text-emerald-300">
+                                    Đáp án đúng là {correctLabel}:
+                                  </strong>{' '}
+                                  <HighlightedText text={q.options[q.answer]} enabled />
+                                </p>
+
+                                <div className="space-y-1 border-t border-emerald-200/80 pt-2 dark:border-emerald-800/60">
+                                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                                    Vì sao sai &amp; Giải thích chi tiết:
+                                  </div>
+                                  <p className="text-xs leading-relaxed text-slate-800 dark:text-slate-100 sm:text-sm">
+                                    <HighlightedText text={q.explanation} enabled />
+                                  </p>
+                                  <p className="pt-1 text-[11px] font-medium text-army-800 dark:text-army-200">
+                                    Căn cứ: {q.citation}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
-                            <p className="text-sm font-medium leading-relaxed">
-                              <HighlightedText text={q.options[q.answer]} enabled />
-                            </p>
-                            <p className="mt-1.5 text-[11px] opacity-80">Căn cứ: {q.citation}</p>
-                          </div>
+                          ) : (
+                            <div className="mt-2.5 space-y-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 text-xs text-emerald-950 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-100">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-extrabold uppercase text-brass-800 dark:text-brass-300">
+                                    Chốt số chuẩn:
+                                  </span>
+                                  {entry.keyBadges.map((b, i) => (
+                                    <span
+                                      key={i}
+                                      className="rounded bg-brass-500 px-1.5 py-0.5 text-[11px] font-extrabold text-army-950"
+                                    >
+                                      {b}
+                                    </span>
+                                  ))}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setQuickReviewExpanded((prev) => ({
+                                      ...prev,
+                                      [q.id]: !prev[q.id],
+                                    }))
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100/70 dark:border-emerald-700 dark:bg-army-900 dark:text-emerald-300"
+                                >
+                                  {isCorrectExpanded ? (
+                                    <>
+                                      <span>Ẩn giải thích</span>
+                                      <ChevronUp className="h-3 w-3" />
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span>Xem giải thích</span>
+                                      <ChevronDown className="h-3 w-3" />
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+
+                              <p className="text-sm font-medium leading-relaxed">
+                                <strong className="font-extrabold text-emerald-800 dark:text-emerald-300">
+                                  Đáp án đúng ({correctLabel}):
+                                </strong>{' '}
+                                <HighlightedText text={q.options[q.answer]} enabled />
+                              </p>
+
+                              {isCorrectExpanded && (
+                                <div className="space-y-1.5 border-t border-emerald-200/80 pt-2 dark:border-emerald-800/60">
+                                  <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
+                                    <HighlightedText text={q.explanation} enabled />
+                                  </p>
+                                  <p className="text-[11px] font-medium text-army-800 dark:text-army-200">
+                                    Căn cứ: {q.citation}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -1487,3 +1790,4 @@ export function MemoryDrillView({
     </div>
   );
 }
+

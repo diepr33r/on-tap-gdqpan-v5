@@ -3,8 +3,10 @@ import {
   BookMarked,
   BookOpenText,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   FileText,
   Filter,
   Grid2X2,
@@ -48,6 +50,7 @@ export function PracticeView({
   const [studyMode, setStudyMode] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sessionSelection, setSessionSelection] = useState<Record<number, OptionKey | null>>({});
+  const [showCorrectExplanation, setShowCorrectExplanation] = useState<Record<number, boolean>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const baseQuestions = useMemo<Question[]>(() => {
@@ -112,6 +115,7 @@ export function PracticeView({
 
   const handleRetryQuestion = useCallback((questionId: number) => {
     setSessionSelection((prev) => ({ ...prev, [questionId]: null }));
+    setShowCorrectExplanation((prev) => ({ ...prev, [questionId]: false }));
   }, []);
 
   // Keyboard shortcuts in Quiz mode
@@ -476,23 +480,118 @@ export function PracticeView({
                     })}
                   </div>
 
-                  {/* Explanation Box */}
-                  {getDisplayedSelection(currentQuestion) && (
-                    <div className="mt-5 rounded-xl border border-army-200 bg-army-50/70 p-4 dark:border-army-700/80 dark:bg-army-950/70">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-army-700 dark:text-brass-300">
-                          Giải thích chi tiết · Đáp án đúng: {currentQuestion.answer}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-army-700 ring-1 ring-army-200 dark:bg-army-900 dark:text-army-200 dark:ring-army-700">
-                          <BookMarked className="h-3 w-3 text-brass-600 dark:text-brass-400" />
-                          {currentQuestion.citation}
-                        </span>
+                  {/* Answer Feedback & Explanation Box */}
+                  {(() => {
+                    const chosen = getDisplayedSelection(currentQuestion);
+                    if (!chosen) return null;
+                    const isCorrect = chosen === currentQuestion.answer;
+                    const isExpanded = Boolean(showCorrectExplanation[currentQuestion.id]);
+
+                    if (isCorrect) {
+                      return (
+                        <div className="mt-5 rounded-xl border border-emerald-300 bg-emerald-50/80 p-4 dark:border-emerald-700/70 dark:bg-emerald-950/40">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                              <span>Chính xác! Bạn đã chọn đúng đáp án.</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setShowCorrectExplanation((prev) => ({
+                                  ...prev,
+                                  [currentQuestion.id]: !prev[currentQuestion.id],
+                                }))
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100/70 dark:border-emerald-700 dark:bg-army-900 dark:text-emerald-300 dark:hover:bg-emerald-900/40"
+                            >
+                              {isExpanded ? (
+                                <>
+                                  <span>Ẩn giải thích</span>
+                                  <ChevronUp className="h-3.5 w-3.5" />
+                                </>
+                              ) : (
+                                <>
+                                  <span>Xem giải thích</span>
+                                  <ChevronDown className="h-3.5 w-3.5" />
+                                </>
+                              )}
+                            </button>
+                          </div>
+
+                          {isExpanded && (
+                            <div className="mt-3 space-y-2.5 border-t border-emerald-200/80 pt-3 dark:border-emerald-800/60">
+                              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                                {currentQuestion.explanation}
+                              </p>
+                              <div className="flex items-start gap-1.5 text-xs font-semibold text-army-700 dark:text-army-200">
+                                <BookMarked className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass-600 dark:text-brass-400" />
+                                <span>Căn cứ: {currentQuestion.citation}</span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="mt-5 space-y-3.5 rounded-xl border border-rose-300 bg-rose-50/75 p-4 dark:border-rose-800/70 dark:bg-rose-950/35">
+                        {/* 1. Tiêu đề cảnh báo */}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 text-sm font-bold text-rose-700 dark:text-rose-300">
+                            <XCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
+                            <span>Chưa chính xác! Bạn đã chọn phương án {chosen}.</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRetryQuestion(currentQuestion.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100/70 dark:border-rose-700 dark:bg-army-900 dark:text-rose-200 dark:hover:bg-rose-900/40"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            <span>Làm lại</span>
+                          </button>
+                        </div>
+
+                        {/* 2. Phương án vừa chọn & Vì sao sai */}
+                        <div className="space-y-2">
+                          <div className="rounded-lg border border-rose-200/90 bg-rose-100/70 px-3 py-2 text-xs leading-relaxed text-rose-900 dark:border-rose-800/60 dark:bg-rose-900/30 dark:text-rose-200">
+                            <strong className="font-bold">Bạn chọn ({chosen}):</strong>{' '}
+                            {currentQuestion.options[chosen]}
+                          </div>
+
+                          <div className="space-y-1">
+                            <div className="text-xs font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300">
+                              Vì sao sai &amp; Cơ sở đúng:
+                            </div>
+                            <p className="whitespace-pre-line text-sm leading-relaxed text-slate-800 dark:text-slate-100">
+                              {currentQuestion.explanation}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* 3. Khối Đáp án đúng nằm ngay trong khung giải thích */}
+                        <div className="rounded-lg border border-emerald-300 bg-emerald-50/95 px-3.5 py-2.5 text-sm leading-relaxed text-emerald-950 dark:border-emerald-700/70 dark:bg-emerald-950/50 dark:text-emerald-100">
+                          <div className="flex items-start gap-2">
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <div>
+                              <strong className="font-extrabold text-emerald-800 dark:text-emerald-300">
+                                Đáp án đúng là {currentQuestion.answer}:
+                              </strong>{' '}
+                              <span className="font-medium">
+                                {currentQuestion.options[currentQuestion.answer]}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 4. Căn cứ pháp lý / giáo trình */}
+                        <div className="flex items-start gap-1.5 border-t border-rose-200/80 pt-2.5 text-xs font-semibold text-army-800 dark:border-rose-800/50 dark:text-army-200">
+                          <BookMarked className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass-600 dark:text-brass-400" />
+                          <span>Căn cứ: {currentQuestion.citation}</span>
+                        </div>
                       </div>
-                      <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-                        {currentQuestion.explanation}
-                      </p>
-                    </div>
-                  )}
+                    );
+                  })()}
                 </article>
 
                 {/* Prev/Next Navigation & Keyboard Hint */}
