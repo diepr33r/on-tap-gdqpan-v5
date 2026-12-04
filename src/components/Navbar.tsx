@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  CalendarClock,
   ClipboardCheck,
   FolderHeart,
   Layers,
@@ -23,6 +24,7 @@ interface NavbarProps {
 const NAV_ITEMS: { id: AppTab; label: string; shortLabel: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Tổng quan', shortLabel: 'Tổng quan', icon: LayoutDashboard },
   { id: 'practice', label: 'Ôn chuyên đề', shortLabel: 'Ôn tập', icon: BookOpen },
+  { id: 'memory', label: 'Số liệu & Mốc', shortLabel: 'Số liệu', icon: CalendarClock },
   { id: 'flashcard', label: 'Flashcard', shortLabel: 'Thẻ nhớ', icon: Layers },
   { id: 'exam', label: 'Thi thử', shortLabel: 'Thi thử', icon: ClipboardCheck },
   { id: 'search', label: 'Tìm kiếm', shortLabel: 'Tìm kiếm', icon: Search },
@@ -127,7 +129,7 @@ export function Navbar({
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur-md dark:border-army-800 dark:bg-army-950/95 lg:hidden"
         aria-label="Điều hướng di động"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-6 gap-0.5">
+        <div className="mx-auto grid max-w-lg grid-cols-7 gap-0.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;

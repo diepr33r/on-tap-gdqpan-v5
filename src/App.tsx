@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { ExamView } from './components/ExamView';
 import { FlashcardView } from './components/FlashcardView';
+import { MemoryDrillView } from './components/MemoryDrillView';
 import { Navbar } from './components/Navbar';
 import { NotebookView } from './components/NotebookView';
 import { PracticeView } from './components/PracticeView';
@@ -90,6 +91,14 @@ export default function App() {
               setSelectedTopicId(id);
               setJumpQuestionId(null);
             }}
+            progress={progress}
+            onRecordAnswer={recordAnswer}
+            onToggleBookmark={toggleBookmark}
+          />
+        )}
+
+        {activeTab === 'memory' && (
+          <MemoryDrillView
             progress={progress}
             onRecordAnswer={recordAnswer}
             onToggleBookmark={toggleBookmark}

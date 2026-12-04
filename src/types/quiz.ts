@@ -76,6 +76,7 @@ export type PracticeFilter = 'all' | 'unanswered' | 'wrong' | 'bookmarked';
 export type AppTab =
   | 'dashboard'
   | 'practice'
+  | 'memory'
   | 'flashcard'
   | 'exam'
   | 'search'

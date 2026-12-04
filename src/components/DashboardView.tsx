@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  CalendarClock,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -15,6 +16,7 @@ import { useState } from 'react';
 import { PARTS, TOTAL_EXPECTED_QUESTIONS, getTopicsByPart } from '../data/metadata';
 import { ALL_QUESTIONS, getQuestionsByTopic } from '../data/questions';
 import type { AppTab, PartId, UserProgressData } from '../types/quiz';
+import { MEMORY_QUESTIONS, MEMORY_STATS } from '../utils/memoryQuestions';
 
 interface DashboardViewProps {
   progress: UserProgressData;
@@ -41,6 +43,15 @@ export function DashboardView({ progress, onOpenTopic, onNavigate }: DashboardVi
   const wrongCount = answeredEntries.filter(([, item]) => !item.isCorrect).length;
   const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
   const bookmarkCount = progress.bookmarks.filter((id) => loadedIds.has(id)).length;
+
+  const memoryAnswered = MEMORY_QUESTIONS.filter((e) =>
+    Boolean(progress.answers[e.question.id])
+  ).length;
+  const memoryCorrect = MEMORY_QUESTIONS.filter(
+    (e) => progress.answers[e.question.id]?.isCorrect
+  ).length;
+  const memoryPct =
+    MEMORY_STATS.total > 0 ? Math.round((memoryAnswered / MEMORY_STATS.total) * 100) : 0;
 
   const togglePart = (partId: PartId) => {
     setExpandedParts((prev) => ({ ...prev, [partId]: !prev[partId] }));
@@ -190,6 +201,65 @@ export function DashboardView({ progress, onOpenTopic, onNavigate }: DashboardVi
             Câu hỏi trọng tâm đã lưu
           </p>
         </button>
+      </section>
+
+      {/* Featured Memory Drill Banner (Số liệu & Mốc chính xác) */}
+      <section className="relative overflow-hidden rounded-2xl border border-brass-300/80 bg-gradient-to-r from-brass-50 via-white to-army-50/70 p-5 shadow-sm dark:border-brass-700/50 dark:from-army-900 dark:via-army-900/90 dark:to-army-800/80 sm:p-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-army-600 text-brass-300 shadow-sm ring-2 ring-brass-400/40">
+              <CalendarClock className="h-6 w-6" />
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white sm:text-lg">
+                  Ôn chuyên sâu Số liệu, Ngày tháng &amp; Mốc chính xác
+                </h2>
+                <span className="rounded-full bg-brass-500 px-2.5 py-0.5 text-[11px] font-extrabold text-army-950">
+                  {MEMORY_STATS.total} câu bắt buộc nhớ
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+                Tách riêng các câu hỏi không thể suy luận — gồm{' '}
+                <strong className="text-amber-700 dark:text-amber-300">
+                  {MEMORY_STATS.byCategory.date} Ngày tháng &amp; Mốc
+                </strong>
+                ,{' '}
+                <strong className="text-sky-700 dark:text-sky-300">
+                  {MEMORY_STATS.byCategory.number} Số liệu &amp; %
+                </strong>{' '}
+                và{' '}
+                <strong className="text-army-700 dark:text-brass-300">
+                  {MEMORY_STATS.byCategory.code} Điều, Chương &amp; Văn bản
+                </strong>
+                . Có bảng che đáp án tự dò và đề kiểm tra nhanh 10/20/30 câu.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="h-2 w-44 overflow-hidden rounded-full bg-slate-200 dark:bg-army-950">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-army-600 to-brass-500 transition-all"
+                    style={{ width: `${memoryPct}%` }}
+                  />
+                </div>
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Đã ôn <strong>{memoryAnswered}/{MEMORY_STATS.total}</strong> · Đúng{' '}
+                  <strong className="text-emerald-700 dark:text-emerald-400">{memoryCorrect}</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('memory')}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-army-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-army-500 dark:bg-brass-500 dark:text-army-950 dark:hover:bg-brass-400"
+          >
+            <CalendarClock className="h-4 w-4" />
+            <span>Luyện số liệu ngay</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
       </section>
 
       {/* Notice if bank is currently empty */}
