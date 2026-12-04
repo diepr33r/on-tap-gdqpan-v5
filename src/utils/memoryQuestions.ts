@@ -86,6 +86,29 @@ const CONCEPTUAL_STEM_RE =
 const HARD_EXCLUDE_STEM_RE =
   /(?:danh muc thiet bi|ban hanh van ban nao kem theo)/i;
 
+/**
+ * Danh sách bổ sung thủ công có kiểm duyệt các câu số liệu/mốc quan trọng
+ * mà phương án nhiễu mang tính diễn giải dài hoặc con số nằm ở đề bài/ngoặc đơn.
+ */
+const CURATED_MEMORY_OVERRIDES: Record<
+  number,
+  { categories: MemoryCategory[]; keyBadges?: string[] }
+> = {
+  // Nhóm number
+  222: { categories: ['number'], keyBadges: ['01 bộ', '02 quyển'] },
+  561: { categories: ['number'], keyBadges: ['36 tháng tuổi'] },
+  652: { categories: ['number'] },
+  853: { categories: ['number'], keyBadges: ['2 mục đích'] },
+  1243: { categories: ['number'], keyBadges: ['3 nhóm', '4 nguồn gốc'] },
+  // Nhóm date
+  457: { categories: ['date'] },
+  1152: { categories: ['date'], keyBadges: ['năm 2025', 'năm 2030'] },
+  // Nhóm code
+  340: { categories: ['code'], keyBadges: ['123/2025/QH15', 'Sửa đổi Luật Giáo dục'] },
+  627: { categories: ['code'] },
+  640: { categories: ['code'] },
+};
+
 // Trích chữ ký giá trị số / mã / số La Mã có ngữ cảnh để đối chiếu sự khác biệt giữa 4 phương án
 const VALUE_TOKEN_RE =
   /\d+(?:[.,/:–-]\d+)*(?:\s*%)?|\b(?:mot|hai|ba)\s+phan\s+(?:hai|ba|tu|nam|muoi)\b|\b(?:khoa|lan thu|hoc phan|phan|chuong|muc|muc do|doi tuong|cap do|hang|the ky|quy|dai hoi)\s+(?:xvi|xv|xiv|xiii|xii|xi|x|ix|viii|vii|vi|v|iv|iii|ii|i)\b/g;
@@ -109,6 +132,15 @@ function extractNovelSignature(optionNorm: string, stemTokens: Set<string>): str
  * Trả về null nếu câu hỏi thuộc nhóm lý luận/suy luận thông thường.
  */
 export function classifyMemoryQuestion(q: Question): MemoryQuestionEntry | null {
+  const curated = CURATED_MEMORY_OVERRIDES[q.id];
+  if (curated) {
+    return {
+      question: q,
+      categories: [...curated.categories],
+      keyBadges: curated.keyBadges ?? extractKeyBadges(q, curated.categories),
+    };
+  }
+
   const optsRaw = OPTION_KEYS.map((k) => q.options[k]);
   const optsCoreNorm = optsRaw.map((o) => normalizeVietnamese(stripParentheticalNotes(o)));
   const ansRaw = q.options[q.answer];
@@ -259,7 +291,7 @@ const HIGHLIGHT_TOKEN_RE = new RegExp(
     '(?:\\b\\d+\\/\\d+\\b)',
     '(?:(?:một|hai|ba)\\s+phần\\s+(?:hai|ba|tư|năm|mười))',
     // 6. Số lượng + đơn vị đo / thời hạn / định mức
-    '(?:\\b\\d+(?:[.,]\\d+)?(?:\\s*(?:[–-]|đến)\\s*\\d+(?:[.,]\\d+)?)?\\s*(?:năm|tháng|ngày|tuần|giờ|phút|giây|tuổi|người|khẩu|quả|bộ\\s+phận|bộ|tiết|LT|TH|km²|km2|km|mét|ha|cm|mm|m(?![a-zà-ỹ])|hải\\s*lý|vạn|triệu|tỷ|nghìn|ngàn|hình\\s*thức|nguyên\\s*tắc|nội\\s*dung|nhiệm\\s*vụ|chương|điều|khoản|cụm|dân\\s*tộc|tổ\\s*chức|tôn\\s*giáo|bài|học\\s*phần|thứ\\s*quân|cơ\\s*sở|đại\\s*học|vùng\\s*biển|vùng|tín\\s*chỉ|lần|lớp|phòng|nhóm|loại|bậc|điểm|đối\\s*tượng|mức\\s*độ))',
+    '(?:\\b\\d+(?:[.,]\\d+)?(?:\\s*(?:[–-]|đến)\\s*\\d+(?:[.,]\\d+)?)?\\s*(?:năm|tháng(?:\\s+tuổi)?|ngày|tuần|giờ|phút|giây|tuổi|người|khẩu|quả|bộ\\s+phận|bộ|quyển|tiết|LT|TH|km²|km2|km|mét|ha|cm|mm|m(?![a-zà-ỹ])|hải\\s*lý|vạn|triệu|tỷ|nghìn|ngàn|hình\\s*thức|nguyên\\s*tắc|nội\\s*dung|nhiệm\\s*vụ|mục\\s*đích|nguồn\\s*gốc|chương|điều|khoản|cụm|dân\\s*tộc|tổ\\s*chức|tôn\\s*giáo|bài|học\\s*phần|thứ\\s*quân|cơ\\s*sở|đại\\s*học|vùng\\s*biển|vùng|tín\\s*chỉ|lần|lớp|phòng|nhóm|loại|bậc|điểm|đối\\s*tượng|mức\\s*độ))',
     // 7. Năm đứng độc lập (1800–2039) hoặc top N
     '(?:[Tt]op\\s+\\d+)',
     '(?:\\b(?:1[0-9]{3}|20[0-3]\\d)\\b)',
