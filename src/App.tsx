@@ -141,8 +141,8 @@ export default function App() {
 
       <footer className="hidden border-t border-slate-200/80 bg-white/70 py-5 text-center text-xs text-slate-500 dark:border-army-800/80 dark:bg-army-950/60 dark:text-slate-400 lg:block">
         <div className="mx-auto max-w-7xl px-6">
-          Hệ thống ôn tập trắc nghiệm Ngân hàng 1.328 câu hỏi môn Giáo dục Quốc phòng và An ninh
-          (Phiên bản chốt V5 – 4 Phần, 24 Chuyên đề) · Tối ưu triển khai tĩnh trên Vercel.
+          Ôn tập Ngân hàng 1.328 câu hỏi môn Giáo dục Quốc phòng và An ninh (V5) · Biên soạn: Phạm
+          Anh Vĩnh – 0365750121 – Đại học Sài Gòn.
         </div>
       </footer>
     </div>
