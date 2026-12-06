@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { ExamView } from './components/ExamView';
 import { FlashcardView } from './components/FlashcardView';
-import { MemoryDrillView } from './components/MemoryDrillView';
+import { MemoryDrillView, type MemoryMode } from './components/MemoryDrillView';
 import { Navbar } from './components/Navbar';
 import { NotebookView } from './components/NotebookView';
 import { PracticeView } from './components/PracticeView';
@@ -30,6 +30,8 @@ export default function App() {
   const [selectedTopicId, setSelectedTopicId] = useState<string>('I.1');
   const [jumpQuestionId, setJumpQuestionId] = useState<number | null>(null);
   const [flashcardDeck, setFlashcardDeck] = useState<string>('ALL');
+  const [memoryInitialMode, setMemoryInitialMode] = useState<MemoryMode>('drill');
+  const [memoryModeSignal, setMemoryModeSignal] = useState<number>(0);
 
   const handleOpenTopic = (topicId: string) => {
     setSelectedTopicId(topicId);
@@ -59,7 +61,18 @@ export default function App() {
   };
 
   const handleSelectTab = (tab: AppTab) => {
+    if (tab === 'memory') {
+      setMemoryInitialMode('drill');
+      setMemoryModeSignal((s) => s + 1);
+    }
     setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenConfusable = () => {
+    setMemoryInitialMode('confusable');
+    setMemoryModeSignal((s) => s + 1);
+    setActiveTab('memory');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -80,6 +93,7 @@ export default function App() {
             progress={progress}
             onOpenTopic={handleOpenTopic}
             onNavigate={handleSelectTab}
+            onOpenConfusable={handleOpenConfusable}
           />
         )}
 
@@ -102,6 +116,8 @@ export default function App() {
             progress={progress}
             onRecordAnswer={recordAnswer}
             onToggleBookmark={toggleBookmark}
+            initialMode={memoryInitialMode}
+            modeSignal={memoryModeSignal}
           />
         )}
 

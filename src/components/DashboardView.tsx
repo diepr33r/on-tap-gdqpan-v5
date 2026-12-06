@@ -22,9 +22,15 @@ interface DashboardViewProps {
   progress: UserProgressData;
   onOpenTopic: (topicId: string) => void;
   onNavigate: (tab: AppTab) => void;
+  onOpenConfusable: () => void;
 }
 
-export function DashboardView({ progress, onOpenTopic, onNavigate }: DashboardViewProps) {
+export function DashboardView({
+  progress,
+  onOpenTopic,
+  onNavigate,
+  onOpenConfusable,
+}: DashboardViewProps) {
   const [expandedParts, setExpandedParts] = useState<Record<PartId, boolean>>({
     I: true,
     II: true,
@@ -250,15 +256,25 @@ export function DashboardView({ progress, onOpenTopic, onNavigate }: DashboardVi
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('memory')}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-army-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-army-500 dark:bg-brass-500 dark:text-army-950 dark:hover:bg-brass-400"
-          >
-            <CalendarClock className="h-4 w-4" />
-            <span>Luyện số liệu ngay</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenConfusable}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#b91c1c] px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-red-800"
+            >
+              <AlertTriangle className="h-4 w-4 text-amber-300" />
+              <span>Ôn 31 câu hay nhầm</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('memory')}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-army-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-army-500 dark:bg-brass-500 dark:text-army-950 dark:hover:bg-brass-400"
+            >
+              <CalendarClock className="h-4 w-4" />
+              <span>Luyện số liệu ngay</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </section>
 

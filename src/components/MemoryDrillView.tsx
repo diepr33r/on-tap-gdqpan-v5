@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   Award,
   BookOpenText,
   CalendarClock,
@@ -25,7 +26,8 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ConfusableModePanel } from './ConfusableModePanel';
 import { PARTS, TOPIC_MAP } from '../data/metadata';
 import type { OptionKey, PartId, PracticeFilter, UserProgressData } from '../types/quiz';
 import {
@@ -39,13 +41,15 @@ import {
 } from '../utils/memoryQuestions';
 import { OPTION_KEYS, getExamRank, normalizeVietnamese, shuffleArray } from '../utils/text';
 
+export type MemoryMode = 'drill' | 'table' | 'quick-test' | 'confusable';
+
 interface MemoryDrillViewProps {
   progress: UserProgressData;
   onRecordAnswer: (questionId: number, selectedOption: OptionKey, isCorrect: boolean) => void;
   onToggleBookmark: (questionId: number) => void;
+  initialMode?: MemoryMode;
+  modeSignal?: number;
 }
-
-type MemoryMode = 'drill' | 'table' | 'quick-test';
 type CategoryFilter = 'all' | MemoryCategory;
 type PartFilter = 'ALL' | PartId;
 
@@ -108,8 +112,16 @@ export function MemoryDrillView({
   progress,
   onRecordAnswer,
   onToggleBookmark,
+  initialMode = 'drill',
+  modeSignal = 0,
 }: MemoryDrillViewProps) {
-  const [mode, setMode] = useState<MemoryMode>('drill');
+  const [mode, setMode] = useState<MemoryMode>(initialMode);
+
+  useEffect(() => {
+    if (modeSignal > 0) {
+      setMode(initialMode);
+    }
+  }, [initialMode, modeSignal]);
 
   // Shared filters (Mode 1 & Mode 2)
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -476,49 +488,61 @@ export function MemoryDrillView({
           </div>
         </div>
 
-        {/* 3 Mode Switcher Tabs */}
-        <div className="relative mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {/* 4 Mode Switcher Tabs */}
+        <div className="relative mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <button
             type="button"
             onClick={() => setMode('drill')}
-            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            className={`flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition sm:text-sm ${
               mode === 'drill'
                 ? 'bg-brass-500 text-army-950 shadow-sm'
                 : 'border border-white/20 bg-white/10 text-white hover:bg-white/20'
             }`}
           >
-            <Target className="h-4 w-4" />
+            <Target className="h-4 w-4 shrink-0" />
             <span>1. Luyện trắc nghiệm số liệu</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('table')}
-            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            className={`flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition sm:text-sm ${
               mode === 'table'
                 ? 'bg-brass-500 text-army-950 shadow-sm'
                 : 'border border-white/20 bg-white/10 text-white hover:bg-white/20'
             }`}
           >
-            <Table2 className="h-4 w-4" />
+            <Table2 className="h-4 w-4 shrink-0" />
             <span>2. Bảng học thuộc &amp; Tự dò</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('quick-test')}
-            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            className={`flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition sm:text-sm ${
               mode === 'quick-test'
                 ? 'bg-brass-500 text-army-950 shadow-sm'
                 : 'border border-white/20 bg-white/10 text-white hover:bg-white/20'
             }`}
           >
-            <ListChecks className="h-4 w-4" />
+            <ListChecks className="h-4 w-4 shrink-0" />
             <span>3. Kiểm tra nhanh ({quickTest.count} câu số liệu)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('confusable')}
+            className={`flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition sm:text-sm ${
+              mode === 'confusable'
+                ? 'bg-brass-500 text-army-950 shadow-sm ring-2 ring-amber-200/80'
+                : 'border border-amber-300/45 bg-red-700/85 text-white hover:bg-red-700'
+            }`}
+          >
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" />
+            <span>4. Câu hay nhầm (31+)</span>
           </button>
         </div>
       </section>
 
       {/* Shared Filter Bar (for Mode 1 & Mode 2) */}
-      {mode !== 'quick-test' && (
+      {(mode === 'drill' || mode === 'table') && (
         <section className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-army-800 dark:bg-army-900/50">
           {/* Row 1: Category Pills */}
           <div className="flex flex-wrap items-center gap-2">
@@ -930,17 +954,21 @@ export function MemoryDrillView({
                             </div>
 
                             {/* Chốt số cần nhớ gọn trên 1 hàng */}
-                            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-brass-300/80 bg-brass-50/90 px-3 py-1.5 dark:border-brass-700/60 dark:bg-brass-900/25">
-                              <span className="text-[11px] font-extrabold uppercase tracking-wider text-brass-900 dark:text-brass-300">
-                                Chốt số cần nhớ:
+                            <div className="flex flex-wrap items-center gap-y-1 rounded-lg border border-brass-300/80 bg-brass-50/90 px-3 py-1.5 dark:border-brass-700/60 dark:bg-brass-900/25">
+                              <span className="mr-1.5 text-[11px] font-extrabold uppercase tracking-wider text-brass-900 dark:text-brass-300">
+                                Chốt số cần nhớ:{' '}
                               </span>
                               {currentEntry.keyBadges.map((badge, i) => (
-                                <span
-                                  key={i}
-                                  className="rounded-md bg-brass-500 px-2 py-0.5 text-xs font-extrabold text-army-950 shadow-sm"
-                                >
-                                  {badge}
-                                </span>
+                                <Fragment key={i}>
+                                  {i > 0 && (
+                                    <span className="mx-1 text-[11px] font-bold text-brass-700/70 dark:text-brass-300/70">
+                                      {' · '}
+                                    </span>
+                                  )}
+                                  <span className="rounded-md bg-brass-500 px-2 py-0.5 text-xs font-extrabold text-army-950 shadow-sm">
+                                    {badge}
+                                  </span>
+                                </Fragment>
                               ))}
                             </div>
 
@@ -1000,17 +1028,21 @@ export function MemoryDrillView({
                                 </span>
                               </div>
                             </div>
-                            <div className="flex flex-wrap items-center gap-1.5 border-t border-emerald-200/80 pt-2 dark:border-emerald-800/60">
-                              <span className="text-[11px] font-extrabold uppercase tracking-wider text-brass-900 dark:text-brass-300">
-                                Chốt số cần nhớ:
+                            <div className="flex flex-wrap items-center gap-y-1 border-t border-emerald-200/80 pt-2 dark:border-emerald-800/60">
+                              <span className="mr-1.5 text-[11px] font-extrabold uppercase tracking-wider text-brass-900 dark:text-brass-300">
+                                Chốt số cần nhớ:{' '}
                               </span>
                               {currentEntry.keyBadges.map((badge, i) => (
-                                <span
-                                  key={i}
-                                  className="rounded-md bg-brass-500 px-2 py-0.5 text-xs font-extrabold text-army-950 shadow-sm"
-                                >
-                                  {badge}
-                                </span>
+                                <Fragment key={i}>
+                                  {i > 0 && (
+                                    <span className="mx-1 text-[11px] font-bold text-brass-700/70 dark:text-brass-300/70">
+                                      {' · '}
+                                    </span>
+                                  )}
+                                  <span className="rounded-md bg-brass-500 px-2 py-0.5 text-xs font-extrabold text-army-950 shadow-sm">
+                                    {badge}
+                                  </span>
+                                </Fragment>
                               ))}
                             </div>
                           </div>
@@ -1126,17 +1158,21 @@ export function MemoryDrillView({
 
                   {isRevealed ? (
                     <div className="mt-3 space-y-2 rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3 dark:border-emerald-800/60 dark:bg-emerald-950/30">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-brass-800 dark:text-brass-300">
-                          Chốt số:
+                      <div className="flex flex-wrap items-center gap-y-1">
+                        <span className="mr-1.5 text-[11px] font-extrabold uppercase tracking-wider text-brass-800 dark:text-brass-300">
+                          Chốt số:{' '}
                         </span>
                         {entry.keyBadges.map((badge, i) => (
-                          <span
-                            key={i}
-                            className="rounded-md bg-brass-500 px-2 py-0.5 text-xs font-extrabold text-army-950"
-                          >
-                            {badge}
-                          </span>
+                          <Fragment key={i}>
+                            {i > 0 && (
+                              <span className="mx-1 text-[11px] font-bold text-brass-700/70 dark:text-brass-300/70">
+                                {' · '}
+                              </span>
+                            )}
+                            <span className="rounded-md bg-brass-500 px-2 py-0.5 text-xs font-extrabold text-army-950">
+                              {badge}
+                            </span>
+                          </Fragment>
                         ))}
                         {hideAnswers && (
                           <button
@@ -1684,17 +1720,21 @@ export function MemoryDrillView({
                               )}
 
                               <div className="space-y-2 rounded-lg border border-emerald-300 bg-emerald-50/90 px-3 py-2.5 text-xs text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-100">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="font-extrabold uppercase text-brass-800 dark:text-brass-300">
-                                    Chốt số chuẩn:
+                                <div className="flex flex-wrap items-center gap-y-1">
+                                  <span className="mr-1.5 font-extrabold uppercase text-brass-800 dark:text-brass-300">
+                                    Chốt số chuẩn:{' '}
                                   </span>
                                   {entry.keyBadges.map((b, i) => (
-                                    <span
-                                      key={i}
-                                      className="rounded bg-brass-500 px-1.5 py-0.5 text-[11px] font-extrabold text-army-950"
-                                    >
-                                      {b}
-                                    </span>
+                                    <Fragment key={i}>
+                                      {i > 0 && (
+                                        <span className="mx-1 text-[11px] font-bold text-brass-700/70 dark:text-brass-300/70">
+                                          {' · '}
+                                        </span>
+                                      )}
+                                      <span className="rounded bg-brass-500 px-1.5 py-0.5 text-[11px] font-extrabold text-army-950">
+                                        {b}
+                                      </span>
+                                    </Fragment>
                                   ))}
                                 </div>
 
@@ -1721,17 +1761,21 @@ export function MemoryDrillView({
                           ) : (
                             <div className="mt-2.5 space-y-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 text-xs text-emerald-950 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-100">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="font-extrabold uppercase text-brass-800 dark:text-brass-300">
-                                    Chốt số chuẩn:
+                                <div className="flex flex-wrap items-center gap-y-1">
+                                  <span className="mr-1.5 font-extrabold uppercase text-brass-800 dark:text-brass-300">
+                                    Chốt số chuẩn:{' '}
                                   </span>
                                   {entry.keyBadges.map((b, i) => (
-                                    <span
-                                      key={i}
-                                      className="rounded bg-brass-500 px-1.5 py-0.5 text-[11px] font-extrabold text-army-950"
-                                    >
-                                      {b}
-                                    </span>
+                                    <Fragment key={i}>
+                                      {i > 0 && (
+                                        <span className="mx-1 text-[11px] font-bold text-brass-700/70 dark:text-brass-300/70">
+                                          {' · '}
+                                        </span>
+                                      )}
+                                      <span className="rounded bg-brass-500 px-1.5 py-0.5 text-[11px] font-extrabold text-army-950">
+                                        {b}
+                                      </span>
+                                    </Fragment>
                                   ))}
                                 </div>
                                 <button
@@ -1786,6 +1830,16 @@ export function MemoryDrillView({
             })()
           )}
         </>
+      )}
+      {/* =================================================================
+          MODE 4: ÔN CÂU HAY NHẦM (31 CÂU TRỌNG TÂM + 29 MỞ RỘNG + CÁ NHÂN)
+         ================================================================= */}
+      {mode === 'confusable' && (
+        <ConfusableModePanel
+          progress={progress}
+          onRecordAnswer={onRecordAnswer}
+          onToggleBookmark={onToggleBookmark}
+        />
       )}
     </div>
   );
